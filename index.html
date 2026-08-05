@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeeves × Mane — Propuesta Económica</title>
+<style>
+  :root{
+    --bg:#0B0B0E; --card:#141418; --card2:#17171C; --green:#00D68F; --gold:#C9A84C;
+    --text:#F5F5F7; --muted:#9C9CA6; --border:#26262E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Inter Tight','Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--green);}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px;}
+
+  /* ===== Access Gate ===== */
+  #gate{
+    position:fixed; inset:0; background:var(--bg); z-index:999;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:18px; padding:24px; text-align:center;
+  }
+  #gate img{height:34px; margin-bottom:8px;}
+  #gate h2{font-size:20px; margin:0; font-weight:600;}
+  #gate p{color:var(--muted); font-size:14px; margin:0; max-width:360px;}
+  #gate input{
+    background:var(--card2); border:1px solid var(--border); color:var(--text);
+    padding:14px 16px; border-radius:10px; font-size:16px; width:280px; text-align:center;
+    letter-spacing:2px;
+  }
+  #gate button{
+    background:var(--green); color:#04231A; border:none; padding:13px 28px;
+    border-radius:10px; font-weight:700; font-size:15px; cursor:pointer;
+  }
+  #gate .err{color:#FF6B6B; font-size:13px; min-height:16px;}
+  #content{display:none;}
+
+  /* ===== Header ===== */
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 0 8px; max-width:1080px; margin:0 auto; padding-left:24px; padding-right:24px;
+  }
+  header img.jeeves{height:22px;}
+  header img.client{height:30px; max-width:150px; object-fit:contain;}
+
+  /* ===== Hero ===== */
+  .hero{padding:28px 0 8px;}
+  .hero h1{font-size:30px; line-height:1.25; font-weight:700; max-width:760px; margin:0 0 12px;}
+  .hero h1 span{color:var(--green);}
+  .hero p.lead{color:var(--muted); font-size:15.5px; max-width:660px; line-height:1.6; margin:0 0 24px;}
+  .cc-row{display:flex; gap:14px; flex-wrap:wrap; margin-bottom:8px;}
+  .cc-photo{
+    background:#000; border-radius:14px; overflow:hidden; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .cc-photo img{width:100%; height:100%; object-fit:cover;}
+  .box-we{width:190px; height:245px;}
+  .box-corp{width:260px; height:156px;}
+  .box-virtual{width:230px; height:139px;}
+  .box-pay{width:280px; height:115px;}
+
+  /* ===== Sections ===== */
+  section{padding:36px 0;}
+  h2.section-title{font-size:22px; font-weight:700; margin:0 0 4px;}
+  p.section-sub{color:var(--muted); font-size:14px; margin:0 0 22px;}
+
+  /* ===== Calculator ===== */
+  .calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:720px){.calc-grid{grid-template-columns:1fr;}}
+  .field{
+    background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+  }
+  .field label{display:block; font-size:12.5px; color:var(--muted); margin-bottom:8px; font-weight:600;}
+  .field input, .field .fixed-value{
+    width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text);
+    padding:10px 12px; border-radius:8px; font-size:15px; font-family:inherit;
+  }
+  .field input:disabled, .field .fixed-value{color:var(--muted); background:#101013;}
+  .field .hint{font-size:11.5px; color:#6f6f78; margin-top:6px; line-height:1.4;}
+  .fixed-pair{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  .module{
+    grid-column:1 / -1; background:var(--card2); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; margin-top:2px;
+  }
+  .module-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;}
+  .module-head h3{font-size:15px; margin:0; font-weight:700;}
+  .switch{position:relative; width:42px; height:24px; flex-shrink:0;}
+  .switch input{opacity:0; width:0; height:0;}
+  .slider{position:absolute; inset:0; background:#33333c; border-radius:24px; cursor:pointer; transition:.2s;}
+  .slider:before{content:"";position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s;}
+  input:checked + .slider{background:var(--green);}
+  input:checked + .slider:before{transform:translateX(18px);}
+  .module-body{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  @media(max-width:720px){.module-body{grid-template-columns:1fr;}}
+  .module-body.disabled{opacity:.35; pointer-events:none;}
+
+  /* ===== Savings cards ===== */
+  .rubro-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px;}
+  @media(max-width:720px){.rubro-grid{grid-template-columns:1fr 1fr;}}
+  .rubro-card{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px;}
+  .rubro-card .label{font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .rubro-card .value{font-size:19px; font-weight:700;}
+
+  .totals-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px;}
+  @media(max-width:720px){.totals-grid{grid-template-columns:1fr;}}
+  .total-card{
+    background:linear-gradient(180deg,var(--card2),var(--card)); border:1px solid var(--border);
+    border-radius:14px; padding:20px 22px;
+  }
+  .total-card .label{font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600;}
+  .total-card .value{font-size:26px; font-weight:800; color:var(--green);}
+  .total-card .neto{font-size:13px; color:var(--muted); margin-top:8px;}
+
+  .roe-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px;}
+  @media(max-width:720px){.roe-grid{grid-template-columns:1fr;}}
+  .roe-card{
+    background:linear-gradient(135deg,#3a2f10,#1c1a12); border:1px solid var(--gold);
+    border-radius:14px; padding:22px; text-align:center;
+  }
+  .roe-card .label{font-size:13px; color:var(--gold); font-weight:700; letter-spacing:.5px; margin-bottom:6px;}
+  .roe-card .value{font-size:34px; font-weight:800; color:var(--gold);}
+
+  /* ===== Diagnostico ===== */
+  table.diag{width:100%; border-collapse:collapse;}
+  table.diag td{padding:14px 4px; border-bottom:1px solid var(--border); font-size:14.5px;}
+  table.diag td:first-child{color:var(--muted); width:38%;}
+  table.diag tr:last-child td{border-bottom:none;}
+
+  /* ===== Plan summary ===== */
+  .plan-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+  @media(max-width:720px){.plan-grid{grid-template-columns:1fr;}}
+  .plan-card{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px;}
+  .plan-card h3{margin:0 0 12px; font-size:16px;}
+  .plan-card ul{margin:0; padding-left:18px; color:var(--muted); font-size:14px; line-height:1.9;}
+  .plan-card .big{font-size:24px; font-weight:800; color:var(--green); margin-bottom:4px;}
+
+  footer{padding:36px 0 48px; border-top:1px solid var(--border); margin-top:12px;}
+  footer .sig{font-size:14px; color:var(--muted); line-height:1.8;}
+  footer .sig b{color:var(--text);}
+  .assumptions{font-size:11.5px; color:#6f6f78; margin-top:18px; line-height:1.6; max-width:760px;}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <img class="jeeves" src="jeeves-logo.png" alt="Jeeves">
+  <h2>Propuesta económica — Mane</h2>
+  <p>Esta propuesta es confidencial. Ingresa el código de acceso que te compartió tu ejecutivo Jeeves para continuar.</p>
+  <input id="gate-input" type="password" placeholder="Código de acceso" autocomplete="off">
+  <button onclick="checkGateCode()">Ingresar</button>
+  <div class="err" id="gate-err"></div>
+</div>
+
+<div id="content">
+
+<header>
+  <img class="jeeves" src="jeeves-logo.png" alt="Jeeves">
+  <img class="client" src="mane-logo.png" alt="Mane">
+</header>
+
+<div class="wrap">
+
+  <div class="hero">
+    <h1>Automatiza viáticos, gastos y <span>pagos a proveedores con dispersión a cuentas</span> — sin tocar tu cupo bancario</h1>
+    <p class="lead">Tarjetas 100% corporativas con controles granulares, integración con SAP S/4HANA y Concur, y financiamiento de proveedores hasta 37 días sin intereses — todo bajo un fee anual competitivo, sin cuotas de manejo ni seguros.</p>
+    <div class="cc-row">
+      <div class="cc-photo box-we"><img src="jeeves-card-world-elite.png" alt="Tarjeta World Elite"></div>
+      <div class="cc-photo box-corp"><img src="jeeves-card-corporate.png" alt="Tarjeta Corporativa"></div>
+      <div class="cc-photo box-virtual"><img src="jeeves-card-virtual.png" alt="Tarjeta Virtual"></div>
+      <div class="cc-photo box-pay"><img src="jeeves-pay-proveedores.png" alt="Jeeves Pay - Dispersión a proveedores"></div>
+    </div>
+  </div>
+
+  <section id="calc">
+    <h2 class="section-title">Calculadora de ahorro</h2>
+    <p class="section-sub">Ajusta los valores según las condiciones reales de Mane.</p>
+
+    <div class="calc-grid">
+      <div class="field">
+        <label>Plan de la Plataforma</label>
+        <div class="fixed-value">Platinum</div>
+      </div>
+      <div class="field">
+        <label>Valor Anual del Plan (USD)</label>
+        <input type="number" id="planValor" value="15600" oninput="calc()">
+      </div>
+      <div class="field">
+        <label>TRM del día (COP/USD)</label>
+        <input type="number" id="trm" value="3204.51" step="0.01" oninput="calc()">
+        <div class="hint">TRM oficial Banco de la República — 5 ago 2026</div>
+      </div>
+      <div class="field">
+        <label>Gasto mensual en tarjetas (COP)</label>
+        <input type="number" id="gastoTarjetas" value="1000000000" oninput="calc()">
+        <div class="hint">Supuesto de trabajo — ajustar con la cifra real de Mane.</div>
+      </div>
+
+      <div class="field">
+        <label>Gravamen 4x1000 (GMF) — automático</label>
+        <div class="fixed-value" id="gmfPreview">—</div>
+      </div>
+      <div class="field">
+        <label>Cashback 1% · primeros 6 meses</label>
+        <div class="fixed-value" id="cashbackPreview">—</div>
+      </div>
+      <div class="field">
+        <label>Gasto mínimo con TC para cubrir 100% del fee · Primer año</label>
+        <div class="fixed-value" id="minAno1">—</div>
+      </div>
+      <div class="field">
+        <label>Gasto mínimo con TC para cubrir 100% del fee · Segundo año</label>
+        <div class="fixed-value" id="minAno2">—</div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h3>🧾 Ahorro por Automatización de Facturas</h3>
+          <label class="switch"><input type="checkbox" id="togFacturas" checked oninput="calc()"><span class="slider"></span></label>
+        </div>
+        <div class="module-body" id="bodyFacturas">
+          <div class="field">
+            <label>Salario mensual operativo (COP)</label>
+            <input type="number" id="salario" value="3500000" oninput="calc()">
+          </div>
+          <div class="field">
+            <label>Facturas procesadas al mes</label>
+            <input type="number" id="facturasMes" value="200" oninput="calc()">
+          </div>
+          <div class="field">
+            <label>Minutos por factura (captura manual)</label>
+            <input type="number" id="minPorFactura" value="8" oninput="calc()">
+          </div>
+          <div class="field">
+            <label>Horas trabajadas al mes</label>
+            <input type="number" id="horasMes" value="160" oninput="calc()">
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h3>🏧 Ahorro en Retiros en Efectivo</h3>
+          <label class="switch"><input type="checkbox" id="togRetiros" oninput="calc()"><span class="slider"></span></label>
+        </div>
+        <div class="module-body disabled" id="bodyRetiros">
+          <div class="field">
+            <label>Monto de efectivo mensual (COP)</label>
+            <input type="number" id="montoEfectivo" value="0" oninput="calc()">
+          </div>
+          <div class="field">
+            <label>Porcentaje de la comisión negociada (%)</label>
+            <input type="number" id="pctComision" value="2" step="0.1" oninput="calc()">
+            <div class="hint">vs. 3% tarifa estándar Jeeves — el ahorro aplica si lo negociado es menor.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin:28px 0 4px; font-size:15px;">Ahorros por rubro · Anual</h3>
+    <div class="rubro-grid">
+      <div class="rubro-card"><div class="label">GMF (4x1000)</div><div class="value" id="rGmf">—</div></div>
+      <div class="rubro-card"><div class="label">Cashback (año 1)</div><div class="value" id="rCashback">—</div></div>
+      <div class="rubro-card"><div class="label">Automatización de Facturas</div><div class="value" id="rFacturas">—</div></div>
+      <div class="rubro-card" id="rRetirosCard"><div class="label">Retiros en Efectivo</div><div class="value" id="rRetiros">—</div></div>
+    </div>
+
+    <div class="totals-grid">
+      <div class="total-card">
+        <div class="label">Ahorro Total · Primer Año</div>
+        <div class="value" id="totalAno1">—</div>
+        <div class="neto" id="netoAno1Txt">—</div>
+      </div>
+      <div class="total-card">
+        <div class="label">Ahorro Total · A partir del segundo año</div>
+        <div class="value" id="totalAno2">—</div>
+        <div class="neto" id="netoAno2Txt">—</div>
+      </div>
+    </div>
+
+    <div class="roe-grid">
+      <div class="roe-card"><div class="label">🏆 ROE · PRIMER AÑO</div><div class="value" id="roeAno1">—</div></div>
+      <div class="roe-card"><div class="label">🏆 ROE · SEGUNDO AÑO EN ADELANTE</div><div class="value" id="roeAno2">—</div></div>
+    </div>
+
+    <p class="assumptions">Supuestos ajustables: facturas procesadas al mes, salario operativo de referencia, horas trabajadas y monto de efectivo mensual son valores de trabajo pendientes de confirmar con Mane; ajústalos arriba con la cifra real del cliente. El gasto mensual en tarjetas parte de un valor de referencia (COP 1.000.000.000) mientras se confirma la cifra exacta de gasto proyectado.</p>
+  </section>
+
+  <section id="diagnostico">
+    <h2 class="section-title">Diagnóstico</h2>
+    <p class="section-sub">Lo que nos contó David Garces (CFO) en la llamada del 5 de agosto.</p>
+    <table class="diag">
+      <tr><td>Perfil de la compañía</td><td>240 empleados · ventas anuales ≈ COP 120.000 millones · grupo multinacional francés</td></tr>
+      <tr><td>Dolor principal</td><td>Gestión manual de viáticos y gastos; riesgo tributario en colaboradores; buscan no incrementar el endeudamiento bancario del grupo</td></tr>
+      <tr><td>Integración requerida</td><td>SAP S/4HANA y Concur para automatizar el flujo de gastos</td></tr>
+      <tr><td>Próximo paso acordado</td><td>David envía NDA; Jeeves envía info comercial/técnica y documentos para el estudio de cupo (30–40 usuarios)</td></tr>
+    </table>
+  </section>
+
+  <section id="resumen">
+    <h2 class="section-title">Resumen del plan</h2>
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="big">Platinum</div>
+        <h3>USD 15.600 / año · 30 usuarios</h3>
+        <ul>
+          <li>Tarjetas World Elite, físicas y virtuales con controles granulares</li>
+          <li>Automatización de viáticos ligada a políticas internas</li>
+          <li>Sin cuotas de manejo ni seguros — fee anual único</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="big">Jeeves Pay · Proveedores</div>
+        <h3>Hasta 37 días sin intereses</h3>
+        <ul>
+          <li>Sin cobro de 4x1000 en pagos a proveedores</li>
+          <li>Cashback 1% durante los primeros 6 meses</li>
+          <li>Financiamiento adicional ≈2.30% mensual, optimizable con descuentos por pronto pago</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="sig">
+      <b>Carlos Andrés Gómez Cuartas</b><br>
+      Senior Enterprise Account Executive · Jeeves<br>
+      carlos.gomez@tryjeeves.com
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<script>
+const ACCESS_CODE = "MANE-P30-2026";
+
+function checkGateCode(){
+  const val = document.getElementById('gate-input').value.trim();
+  if(val.toUpperCase() === ACCESS_CODE){
+    document.getElementById('gate').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    calc();
+  } else {
+    document.getElementById('gate-err').textContent = 'Código incorrecto. Intenta de nuevo.';
+  }
+}
+document.getElementById('gate-input').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') checkGateCode();
+});
+
+function fmtCOP(n){
+  return '$' + Math.round(n).toLocaleString('es-CO') + ' COP';
+}
+function fmtUSD(n){
+  return '$' + n.toLocaleString('en-US', {maximumFractionDigits:0}) + ' USD';
+}
+
+function calc(){
+  const planValor = parseFloat(document.getElementById('planValor').value) || 0;
+  const trm = parseFloat(document.getElementById('trm').value) || 0;
+  const gastoTarjetas = parseFloat(document.getElementById('gastoTarjetas').value) || 0;
+
+  const togFacturas = document.getElementById('togFacturas').checked;
+  const togRetiros = document.getElementById('togRetiros').checked;
+  document.getElementById('bodyFacturas').classList.toggle('disabled', !togFacturas);
+  document.getElementById('bodyRetiros').classList.toggle('disabled', !togRetiros);
+
+  const salario = parseFloat(document.getElementById('salario').value) || 0;
+  const facturasMes = parseFloat(document.getElementById('facturasMes').value) || 0;
+  const minPorFactura = parseFloat(document.getElementById('minPorFactura').value) || 0;
+  const horasMes = parseFloat(document.getElementById('horasMes').value) || 1;
+
+  const montoEfectivo = parseFloat(document.getElementById('montoEfectivo').value) || 0;
+  const pctComision = parseFloat(document.getElementById('pctComision').value) || 0;
+
+  const volumenAnual = gastoTarjetas * 12;
+  const ahorroGMF = volumenAnual * 0.004;
+  const ahorroCashback = gastoTarjetas * 6 * 0.01;
+
+  const costoHora = salario / horasMes;
+  const horasCapturaMes = facturasMes * (minPorFactura / 60);
+  const ahorroFacturas = togFacturas ? (horasCapturaMes * costoHora * 12) : 0;
+
+  let ahorroRetiros = 0;
+  if(togRetiros && pctComision < 3){
+    ahorroRetiros = ((3 - pctComision) / 100) * montoEfectivo * 12;
+  }
+
+  const ahorroSwift = 0; // módulo no aplica — no confirmado en la llamada
+
+  const costoAnualPlataforma = planValor * trm;
+
+  const ahorroTotalAno1 = ahorroGMF + ahorroCashback + ahorroFacturas + ahorroRetiros + ahorroSwift;
+  const ahorroTotalAno2 = ahorroGMF + ahorroFacturas + ahorroRetiros + ahorroSwift;
+
+  const netoAno1 = ahorroTotalAno1 - costoAnualPlataforma;
+  const netoAno2 = ahorroTotalAno2 - costoAnualPlataforma;
+
+  const roeAno1 = costoAnualPlataforma > 0 ? (netoAno1 / costoAnualPlataforma * 100) : 0;
+  const roeAno2 = costoAnualPlataforma > 0 ? (netoAno2 / costoAnualPlataforma * 100) : 0;
+
+  const gastoMinAno1 = costoAnualPlataforma - ahorroCashback - ahorroGMF;
+  const gastoMinAno2 = costoAnualPlataforma - ahorroGMF;
+
+  document.getElementById('gmfPreview').textContent = fmtCOP(ahorroGMF);
+  document.getElementById('cashbackPreview').textContent = fmtCOP(ahorroCashback);
+  document.getElementById('minAno1').textContent = gastoMinAno1 > 0 ? fmtCOP(gastoMinAno1) : 'Cubierto por GMF + Cashback';
+  document.getElementById('minAno2').textContent = gastoMinAno2 > 0 ? fmtCOP(gastoMinAno2) : 'Cubierto por GMF';
+
+  document.getElementById('rGmf').textContent = fmtCOP(ahorroGMF);
+  document.getElementById('rCashback').textContent = fmtCOP(ahorroCashback);
+  document.getElementById('rFacturas').textContent = fmtCOP(ahorroFacturas);
+  document.getElementById('rRetiros').textContent = togRetiros ? (pctComision < 3 ? fmtCOP(ahorroRetiros) : 'Sin ahorro (comisión ≥ 3%)') : fmtCOP(0);
+
+  document.getElementById('totalAno1').textContent = fmtCOP(ahorroTotalAno1);
+  document.getElementById('netoAno1Txt').textContent = 'Menos costo de plataforma (' + fmtCOP(costoAnualPlataforma) + ') = ' + fmtCOP(netoAno1) + ' neto';
+
+  document.getElementById('totalAno2').textContent = fmtCOP(ahorroTotalAno2);
+  document.getElementById('netoAno2Txt').textContent = 'Menos costo de plataforma (' + fmtCOP(costoAnualPlataforma) + ') = ' + fmtCOP(netoAno2) + ' neto';
+
+  document.getElementById('roeAno1').textContent = roeAno1.toFixed(0) + '%';
+  document.getElementById('roeAno2').textContent = roeAno2.toFixed(0) + '%';
+}
+
+calc();
+</script>
+
+</body>
+</html>
