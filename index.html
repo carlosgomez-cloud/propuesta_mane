@@ -208,14 +208,6 @@
         <label>Cashback 1% · primeros 6 meses</label>
         <div class="fixed-value" id="cashbackPreview">—</div>
       </div>
-      <div class="field">
-        <label>Gasto mínimo con TC para cubrir 100% del fee · Primer año</label>
-        <div class="fixed-value" id="minAno1">—</div>
-      </div>
-      <div class="field">
-        <label>Gasto mínimo con TC para cubrir 100% del fee · Segundo año</label>
-        <div class="fixed-value" id="minAno2">—</div>
-      </div>
 
       <div class="module">
         <div class="module-head">
@@ -404,13 +396,8 @@ function calc(){
   const roeAno1 = costoAnualPlataforma > 0 ? (netoAno1 / costoAnualPlataforma * 100) : 0;
   const roeAno2 = costoAnualPlataforma > 0 ? (netoAno2 / costoAnualPlataforma * 100) : 0;
 
-  const gastoMinAno1 = costoAnualPlataforma - ahorroCashback - ahorroGMF;
-  const gastoMinAno2 = costoAnualPlataforma - ahorroGMF;
-
   document.getElementById('gmfPreview').textContent = fmtCOP(ahorroGMF);
   document.getElementById('cashbackPreview').textContent = fmtCOP(ahorroCashback);
-  document.getElementById('minAno1').textContent = gastoMinAno1 > 0 ? fmtCOP(gastoMinAno1) : 'Cubierto por GMF + Cashback';
-  document.getElementById('minAno2').textContent = gastoMinAno2 > 0 ? fmtCOP(gastoMinAno2) : 'Cubierto por GMF';
 
   document.getElementById('rGmf').textContent = fmtCOP(ahorroGMF);
   document.getElementById('rCashback').textContent = fmtCOP(ahorroCashback);
